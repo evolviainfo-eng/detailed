@@ -31,6 +31,18 @@
 
   /* ---------- reveals (IO) ---------- */
   var revealables = document.querySelectorAll('[data-reveal], [data-plaque], [data-frame], [data-snap], .exhibit__note');
+  var revealAll = function () {
+    revealables.forEach(function (el) { el.classList.add('is-in'); });
+  };
+  /* fail-to-visible: reveal anything currently in (or above) the viewport */
+  var revealInView = function () {
+    revealables.forEach(function (el) {
+      if (el.classList.contains('is-in')) return;
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight + 80) el.classList.add('is-in');
+    });
+  };
+
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) {
@@ -39,23 +51,28 @@
           io.unobserve(e.target);
         }
       });
-    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    }, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
     revealables.forEach(function (el) { io.observe(el); });
   } else {
-    revealables.forEach(function (el) { el.classList.add('is-in'); });
+    revealAll();
   }
-  /* fail-to-visible: anything already in view on load / tab return */
-  var revealInView = function () {
-    revealables.forEach(function (el) {
-      if (el.classList.contains('is-in')) return;
-      var r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) el.classList.add('is-in');
-    });
+
+  /* Safety net so content can NEVER stay hidden if the observer lags,
+     the tab is backgrounded, or the user scrolls faster than IO fires. */
+  var ticking = false;
+  var onScrollReveal = function () {
+    if (ticking) return;
+    ticking = true;
+    requestAnimationFrame(function () { revealInView(); ticking = false; });
   };
+  window.addEventListener('scroll', onScrollReveal, { passive: true });
   window.addEventListener('load', revealInView);
   document.addEventListener('visibilitychange', function () {
     if (!document.hidden) revealInView();
   });
+  revealInView();
+  /* ultimate fallback: reveal everything after a moment, no matter what */
+  setTimeout(revealAll, 2600);
 
   /* ---------- menu hover preview ---------- */
   var previewImg = document.getElementById('menuPreviewImg');

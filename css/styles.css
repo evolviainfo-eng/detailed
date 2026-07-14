@@ -606,8 +606,8 @@ i.dot { font-style: normal; color: var(--accent); }
 .js [data-reveal].is-in, .js [data-plaque].is-in, .js .exhibit__note.is-in {
   opacity: 1; transform: none;
 }
-.js [data-frame] { clip-path: inset(0 0 100% 0); transition: clip-path 1.1s var(--ease); }
-.js [data-frame].is-in { clip-path: inset(0 0 0% 0); }
+.js [data-frame] { opacity: 0; transform: translateY(30px); transition: opacity 0.9s var(--ease), transform 0.9s var(--ease); }
+.js [data-frame].is-in { opacity: 1; transform: none; }
 .js [data-snap] { opacity: 0; transform: rotate(-2.5deg) translateY(18px); transition: opacity 0.7s var(--ease) 0.45s, transform 0.7s var(--ease) 0.45s; }
 .js .exhibit--flip [data-snap], .js .exhibit--bleed [data-snap] { transform: rotate(2.5deg) translateY(18px); }
 .js [data-snap].is-in { opacity: 1; transform: rotate(-2.5deg); }
@@ -630,8 +630,7 @@ i.dot { font-style: normal; color: var(--accent); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .js [data-line], .js [data-intro], .js [data-plate] { animation: none; }
-  .js [data-reveal], .js [data-plaque], .js .exhibit__note, .js [data-snap] { opacity: 1; transform: none; transition: none; }
+  .js [data-reveal], .js [data-plaque], .js .exhibit__note, .js [data-snap], .js [data-frame] { opacity: 1; transform: none; transition: none; }
   .js .exhibit--flip [data-snap] { transform: rotate(2.5deg); }
-  .js [data-frame] { clip-path: none; transition: none; }
   * { animation-duration: 0.001s !important; transition-duration: 0.001s !important; }
 }
